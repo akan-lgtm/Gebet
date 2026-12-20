@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gebete"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Gebets-Tracker</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f6f3;--card:#fff;--text:#1c1c1a;--mute:#6b6b66;--line:#e4e4de;
+--open:#9a9a94;--done:#2e9e55;--kaza:#e8b92b;--free:#a8dcb8;--hjt:#c99200;--lyellow:#fbf1b5;--lytext:#3a3200}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--card:#201f1e;--text:#f0f0ec;--mute:#9b9b94;--line:#33322f;--open:#6d6d68;--done:#3bb468;--kaza:#d9a91f;--free:#4f8f66;--hjt:#f0c93a;--lyellow:#4d4519;--lytext:#f5edba}}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;width:44px;height:44px;font-size:20px}
+.nav .d{text-align:center;flex:1}
+.nav .d b{display:block;font-size:17px}
+.nav .d span{font-size:12px;color:var(--mute)}
+.today{display:block;margin:0 auto 12px;background:none;border:none;color:var(--mute);font-size:13px;text-decoration:underline}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row .t{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
+.dot{width:18px;height:18px;border-radius:50%;background:var(--open);color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:700}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st button{border:2px solid var(--line);background:transparent;color:var(--text);border-radius:9px;padding:8px 2px;font-size:12px;line-height:1.2;min-height:40px}
+.st button.on{color:#111;border-color:transparent}
+.st button.on[data-s=open]{background:var(--open);color:#fff}
+.st button.on[data-s=done]{background:var(--done);color:#fff}
+.st button.on[data-s=kaza]{background:var(--kaza)}
+.st button.on[data-s=free]{background:var(--done);color:#fff}
+.sum{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chip{font-size:12px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.bk{display:flex;gap:8px;margin-top:22px}.bk button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 6px;font-size:13px}
+.hj{color:var(--ytxt);text-align:center;font-weight:400;font-size:17px;letter-spacing:.2px;margin:0 0 10px}
+.du{background:var(--lyellow);color:var(--lytext);border-radius:14px;padding:12px 14px;margin-bottom:14px}.du b{display:block;font-size:15px;margin-bottom:3px}.du span{font-size:13px;opacity:.9}
+.q{background:var(--done);color:#fff;border-radius:14px;padding:14px;margin-bottom:14px}.q p{margin:0 0 6px;font-size:15px;line-height:1.45}.q small{opacity:.92;font-size:12px}
+.du{background:var(--dbg);color:var(--dtx);border-radius:14px;padding:12px 14px;margin-bottom:14px;text-align:center}
+.du .ar{font-size:22px;line-height:1.7;font-family:"Geeza Pro","Traditional Arabic","Amiri",serif}.du .tr{font-size:13px;font-style:italic;margin:2px 0}.du .de{font-size:13px}.du .src{font-size:11px;opacity:.75;margin-top:6px}
+:root{--ytxt:#d9a000;--dbg:#fff1a8;--dtx:#3d3300}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ytxt:#f6d155;--dbg:#4a4320;--dtx:#f5e9a8}}
+.allb{display:block;width:100%;margin:0 0 14px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:14px}
+#ov{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:50;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#ov[hidden]{display:none}
+.oh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 auto 12px;max-width:520px}
+.tabs{display:flex;gap:6px;flex:1}.tabs button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:14px}.tabs button.on{background:var(--done);color:#fff;border-color:transparent}
+#oc{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;width:44px;height:42px;font-size:16px}
+#ol{max-width:520px;margin:0 auto}#ol .hl{outline:2px solid var(--ytxt);outline-offset:2px}
+.row.flash{outline:3px solid var(--kaza);outline-offset:2px}
+h2{font-size:16px;margin:22px 0 8px}
+.miss{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.miss b{font-size:14px}
+.miss .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.miss button{background:var(--open);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-size:13px}
+.empty{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<h1>Gebets-Tracker</h1>
+<div class="nav"><button id="prev" aria-label="Vortag">‹</button><div class="d"><b id="dl"></b><span id="ds"></span></div><button id="next" aria-label="Folgetag">›</button></div>
+<button class="today" id="tb">Zu heute</button>
+<div class="hj" id="hj"></div>
+<div class="q"><p id="qt"></p><small id="qs"></small></div>
+<div class="du"><b id="dt"></b><span id="dm"></span></div>
+<div class="du"><div class="ar" id="da" dir="rtl" lang="ar"></div><div class="tr" id="dt"></div><div class="de" id="dd"></div><div class="src" id="dsrc"></div></div>
+<button class="allb" id="allb">Alle Sprüche &amp; Duas ansehen</button>
+<div id="list"></div>
+<div class="sum" id="sum"></div>
+<h2>Nachzuholen</h2>
+<div id="miss"></div>
+<h2>Backup</h2>
+<div class="bk"><button id="bx">Backup kopieren</button><button id="bi">Backup einfügen</button></div>
+<p class="empty" id="bm"></p>
+<div id="ov" hidden><div class="oh"><div class="tabs"><button id="t1" class="on">Sprüche</button><button id="t2">Duas</button></div><button id="oc" aria-label="Schließen">✕</button></div><div id="ol"></div></div>
+<script>
+var P=[["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"],["witr","Witr"]];
+var S=[["open","Offen"],["done","Erledigt"],["kaza","Kaza"],["free","× Keine Pflicht"]];
+var data={},start=null,cur=iso(new Date());
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x}
+function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function load(){try{data=JSON.parse(localStorage.getItem("namaz_data")||"{}");start=localStorage.getItem("namaz_start")}catch(e){data={};start=null}
+if(!start){start=iso(new Date())}}
+function save(){try{localStorage.setItem("namaz_data",JSON.stringify(data));localStorage.setItem("namaz_start",start)}catch(e){}}
+var SEED={"2026-07-14":"dddddo","2026-07-15":"dddddd","2026-07-16":"dddddd","2026-07-17":"dddddd","2026-07-18":"ddddkk","2026-07-19":"dddddd","2026-07-20":"dddddd","2026-07-21":"dddddd","2026-07-22":"ffffff","2026-07-23":"ffffff","2026-07-24":"ffffff","2026-07-25":"ffffff","2026-07-26":"ffffff","2026-07-27":"ffffff","2026-07-28":"ffffff","2026-07-29":"dddddd","2026-07-30":"dddddd","2026-07-31":"dkdddd","2026-08-01":"dddddd","2026-08-02":"dddddd","2026-08-03":"dddddd","2026-08-04":"dkddkk","2026-08-05":"dddddk","2026-08-06":"dddddd","2026-08-07":"dddddd","2026-08-08":"kddddd","2026-08-09":"dddddd","2026-08-10":"kddddd","2026-08-11":"dddddd","2026-08-12":"ddkddd","2026-08-13":"dddddd","2026-08-14":"dddddd","2026-08-15":"dddddd","2026-08-16":"dddddd","2026-08-17":"dddddd","2026-08-18":"dddddd","2026-08-19":"dddddd","2026-08-20":"kddddd","2026-08-21":"dddddd","2026-08-22":"dddddd","2026-08-23":"dddddd","2026-08-24":"dddddd","2026-08-25":"ffffff","2026-08-26":"ffffff","2026-08-27":"ffffff","2026-08-28":"ffffff","2026-08-29":"ffffff","2026-08-30":"ffffff","2026-08-31":"ffffff","2026-09-01":"kddddd","2026-09-02":"kddddd","2026-09-03":"dddddd","2026-09-04":"dddddd","2026-09-05":"dddddd","2026-09-06":"dddddd","2026-09-07":"dddddd","2026-09-08":"kddddd","2026-09-09":"ddkddd","2026-09-10":"dddddd","2026-09-11":"dddddd","2026-09-12":"dddddd","2026-09-13":"dddddd","2026-09-14":"ddddko","2026-09-15":"dddddd","2026-09-16":"dddddd","2026-09-17":"dddddd","2026-09-18":"dddddd","2026-09-19":"kddddd","2026-09-20":"kddkdd","2026-09-21":"dddddd","2026-09-22":"dddddd","2026-09-23":"dddddd","2026-09-24":"dddddd","2026-09-25":"kddddd","2026-09-26":"kddddd","2026-09-27":"ddddkd","2026-09-28":"dddddd","2026-09-29":"dddddd","2026-09-30":"dddddd","2026-10-01":"dddddd","2026-10-02":"dddfff","2026-10-03":"ffffff","2026-10-04":"ffffff","2026-10-05":"ffffff","2026-10-06":"ffffff","2026-10-07":"ffffff","2026-10-08":"ffffff","2026-10-09":"fffddd","2026-10-10":"dddddd","2026-10-11":"ddddkk","2026-10-12":"dddddd","2026-10-13":"dddkdd","2026-10-14":"dddddd","2026-10-15":"dddddd","2026-10-16":"dddddd","2026-10-17":"dddddd","2026-10-18":"dddddd","2026-10-19":"dddddd","2026-10-20":"dddddd","2026-10-21":"dddddd","2026-10-22":"dddddd","2026-10-23":"dddddd","2026-10-24":"dddddd","2026-10-25":"dddddd","2026-10-26":"dddddd","2026-10-27":"dddddd","2026-10-28":"dddddd","2026-10-29":"dddkdd","2026-10-30":"dddddd","2026-10-31":"dddddd","2026-11-01":"dddddd","2026-11-02":"dddddd","2026-11-03":"ddkddd","2026-11-04":"ffffff","2026-11-05":"ffffff","2026-11-06":"ffffff","2026-11-07":"ffffff","2026-11-08":"ffffff","2026-11-09":"fddddd","2026-11-10":"dkdddd","2026-11-11":"dddddd","2026-11-12":"dddddd","2026-11-13":"dddddd","2026-11-14":"dddddd","2026-11-15":"dddddd","2026-11-16":"dddddd","2026-11-17":"dddddd","2026-11-18":"dddddd","2026-11-19":"dddddd","2026-11-20":"dddddo","2026-11-21":"dddddd","2026-11-22":"dddddd","2026-11-23":"dddddd","2026-11-24":"dddddd","2026-11-25":"dddddd","2026-11-26":"kdkkdd","2026-11-27":"dddddd","2026-11-28":"ddddko","2026-11-29":"dddddd","2026-11-30":"ddddoo"};
+var NAMES=["fajr","dhuhr","asr","maghrib","isha","witr"],MAP={d:"done",k:"kaza",f:"free"};
+function applySeed(){var done=null;try{done=localStorage.getItem("namaz_seed1")}catch(e){}
+if(done)return;var k,i,c;
+for(k in SEED){for(i=0;i<6;i++){c=SEED[k].charAt(i);if(MAP[c]){data[k]=data[k]||{};if(!data[k][NAMES[i]])data[k][NAMES[i]]=MAP[c]}}}
+if("2026-07-14"<start)start="2026-07-14";
+save();try{localStorage.setItem("namaz_seed1","1")}catch(e){}}
+function fillTo(){var f=null;try{f=localStorage.getItem("namaz_seed2")}catch(e){}
+if(f)return;var x=parse("2026-12-01"),end="2026-12-20",k,i;
+while(iso(x)<=end){k=iso(x);data[k]=data[k]||{};for(i=0;i<6;i++){if(!data[k][NAMES[i]])data[k][NAMES[i]]="done"}x.setDate(x.getDate()+1)}
+save();try{localStorage.setItem("namaz_seed2","1")}catch(e){}}
+function get(d,p){return (data[d]&&data[d][p])||"open"}
+function set(d,p,s){data[d]=data[d]||{};data[d][p]=s;if(d<start)start=d;save();render()}
+function shift(n){var d=parse(cur);d.setDate(d.getDate()+n);if(iso(d)>iso(new Date()))return;cur=iso(d);render()}
+var Q=[
+["Denn gewiss, mit der Erschwernis ist Erleichterung.","Ash-Sharh 94:5"],
+["Die bei Allah beliebtesten Taten sind die beständigsten, auch wenn sie gering sind.","Sahih Muslim, 783"],
+["So gedenkt Meiner, dann gedenke Ich euer, und seid Mir dankbar und seid Mir gegenüber nicht undankbar.","Al-Baqarah 2:152"],
+["Keiner von euch glaubt wahrhaftig, bis er für seinen Bruder liebt, was er für sich selbst liebt.","Sahih al-Bukhari, 13"],
+["Wahrlich, im Gedenken Allahs finden die Herzen Ruhe.","Ar-Ra'd 13:28"],
+["Wer an Allah und den Jüngsten Tag glaubt, soll Gutes sprechen oder schweigen.","Sahih al-Bukhari, 6018"],
+["Allah erlegt keiner Seele mehr auf, als sie zu leisten vermag.","Al-Baqarah 2:286"],
+["Wahrlich, Allah schaut nicht auf euer Äußeres und euer Vermögen, sondern Er schaut auf eure Herzen und eure Taten.","Sahih Muslim, 2564"],
+["Und wer auf Allah vertraut, dem ist Er Genüge.","At-Talaq 65:3"],
+["Nicht derjenige ist stark, der andere im Ringkampf besiegt, sondern stark ist derjenige, der sich selbst im Zorn beherrscht.","Sahih al-Bukhari, 6114"],
+["Gewiss, Allah ist mit den Geduldigen.","Al-Baqarah 2:153"],
+["Wahrlich, Sanftmut ist in keiner Sache, ohne dass sie sie schmückt, und sie wird von keiner Sache entfernt, ohne dass sie sie verunstaltet.","Sahih Muslim, 2594"],
+["Wenn ihr dankbar seid, werde Ich euch gewiss noch mehr geben.","Ibrahim 14:7"],
+["Den Barmherzigen erbarmt sich der Allerbarmer. Seid barmherzig zu denen auf der Erde, dann wird sich derjenige im Himmel euer erbarmen.","Jami' at-Tirmidhi, 1924"],
+["Und wenn dich Meine Diener nach Mir fragen, so bin Ich nahe. Ich erhöre den Ruf des Bittenden, wenn er Mich anruft.","Al-Baqarah 2:186"],
+["Die Gläubigen mit dem vollkommensten Glauben sind diejenigen mit dem besten Charakter.","Jami' at-Tirmidhi, 1162"],
+["Gebt die Hoffnung auf die Barmherzigkeit Allahs nicht auf. Gewiss, Allah vergibt die Sünden alle.","Az-Zumar 39:53"],
+["Reichtum liegt nicht in der Fülle des Besitzes, sondern Reichtum ist der Reichtum der Seele.","Sahih al-Bukhari, 6446"],
+["Und diejenigen, die sich um Unsertwillen abmühen, werden Wir gewiss Unsere Wege leiten.","Al-Ankabut 29:69"],
+["Und Allah steht dem Diener bei, solange der Diener seinem Bruder beisteht.","Sahih Muslim, 2699"],
+["Jede gute Tat ist eine Sadaqah.","Sahih al-Bukhari, 6021"],
+["Und Meine Barmherzigkeit umfasst alles.","Al-A'raf 7:156"],
+["Wahrlich, die Wahrhaftigkeit führt zur Rechtschaffenheit, und die Rechtschaffenheit führt ins Paradies.","Sahih al-Bukhari, 6094"],
+["Wehre mit dem ab, was besser ist.","Fussilat 41:34"],
+["Wer einen Weg beschreitet, auf dem er nach Wissen sucht, dem erleichtert Allah dadurch einen Weg ins Paradies.","Sahih Muslim, 2699"],
+["Und sprecht zu den Menschen auf schöne Weise.","Al-Baqarah 2:83"],
+["Und die Schamhaftigkeit ist ein Zweig des Glaubens.","Sahih al-Bukhari, 9"],
+["Gewiss, Allah gebietet Gerechtigkeit und Güte.","An-Nahl 16:90"],
+["Verbreitet den Friedensgruß unter euch.","Sahih Muslim, 54"],
+["Und Er ist mit euch, wo immer ihr auch seid.","Al-Hadid 57:4"],
+["Und sucht Hilfe in der Geduld und im Gebet.","Al-Baqarah 2:45"],
+["Wer nicht barmherzig ist, dem wird keine Barmherzigkeit erwiesen.","Sahih al-Bukhari, 5997"],
+["Und tut Gutes. Gewiss, Allah liebt die Gutes Tuenden.","Al-Baqarah 2:195"],
+["Der Muslim ist derjenige, vor dessen Zunge und Hand die Muslime sicher sind.","Sahih al-Bukhari, 10"],
+["Die Gläubigen sind wahrlich Brüder.","Al-Hujurat 49:10"],
+["Zürne nicht.","Sahih al-Bukhari, 6116"],
+["Ist der Lohn für Güte etwas anderes als Güte?","Ar-Rahman 55:60"],
+["Fürchte Allah, wo immer du bist.","Jami' at-Tirmidhi, 1987"],
+["Und werdet nicht schwach und seid nicht traurig, wo ihr doch die Oberhand habt, wenn ihr gläubig seid.","Al Imran 3:139"],
+["Eine Spende vermindert kein Vermögen.","Sahih Muslim, 2588"],
+["Gewiss, wir gehören Allah, und gewiss, zu Ihm kehren wir zurück.","Al-Baqarah 2:156"],
+["Wahrlich, Allah ist schön und liebt die Schönheit.","Sahih Muslim, 91"],
+["Sprich: Uns wird nichts treffen außer dem, was Allah für uns bestimmt hat.","At-Tawbah 9:51"],
+["Hütet euch vor Mutmaßungen, denn wahrlich, die Mutmaßung ist die verlogenste Rede.","Sahih al-Bukhari, 6064"],
+["Und zu den Eltern gütig zu sein.","Al-Isra 17:23"],
+["Und niemand zeigt Demut um Allahs willen, ohne dass Allah ihn erhöht.","Sahih Muslim, 2588"],
+["Und vielleicht ist euch etwas zuwider, während es gut für euch ist.","Al-Baqarah 2:216"],
+["Sei im Diesseits, als wärst du ein Fremder oder ein Durchreisender.","Sahih al-Bukhari, 6416"],
+["Und eine jede Seele soll schauen, was sie für morgen vorausgeschickt hat.","Al-Hashr 59:18"],
+["Zwei Gnaden gibt es, bei denen viele Menschen im Verlust sind: die Gesundheit und die freie Zeit.","Sahih al-Bukhari, 6412"],
+["Verrichte das Gebet zu Meinem Gedenken.","Quran 20:14"],
+["Das Gebet hält von Schändlichem und Verwerflichem ab.","Quran 29:45"],
+["Haltet die Gebete ein, besonders das mittlere Gebet.","Quran 2:238"],
+["Ruft Mich an, so erhöre Ich euch.","Quran 40:60"],
+["Wir sind ihm näher als die Halsschlagader.","Quran 50:16"],
+["Dein Herr hat dich nicht verlassen und nicht verabscheut.","Quran 93:3"],
+["Sei nicht traurig, denn Allah ist mit uns.","Quran 9:40"],
+["Allah ist mit denen, die gottesfürchtig sind und Gutes tun.","Quran 16:128"],
+["Wer Allah fürchtet, dem schafft Er einen Ausweg.","Quran 65:2"],
+["Allah verändert den Zustand eines Volkes nicht, bis sie verändern, was in ihnen selbst ist.","Quran 13:11"],
+["Erfolgreich sind die Gläubigen, die in ihrem Gebet demütig sind.","Quran 23:1–2"],
+["Das Gebet ist den Gläubigen zu bestimmten Zeiten vorgeschrieben.","Quran 4:103"],
+["Die Taten gelten nur nach den Absichten.","Hadith, Bukhari und Muslim"],
+["Die Reinheit ist die Hälfte des Glaubens.","Hadith, Muslim"],
+["Der Beste unter euch ist, wer den Quran lernt und lehrt.","Hadith, Bukhari"],
+["Dein Lächeln gegenüber deinem Bruder ist ein Almosen.","Hadith, Tirmidhi"],
+["Das beste Dhikr ist: Es gibt keinen Gott außer Allah.","Hadith, Tirmidhi"],
+["Zwei Worte sind leicht auf der Zunge, schwer auf der Waage und geliebt beim Allerbarmer: Subhanallahi wa bihamdihi, Subhanallahil-azim.","Hadith, Bukhari und Muslim"],
+["Sunnah: Das Siwak vor dem Gebet zu benutzen.","Hadith, Bukhari und Muslim"],
+["Sunnah: Sprich Bismillah, iss mit der rechten Hand und iss von dem, was dir nahe ist.","Hadith, Bukhari und Muslim"],
+["Wer täglich zwölf freiwillige Rakat betet, dem wird ein Haus im Paradies gebaut.","Hadith, Muslim"],
+["Das Erste, wofür der Diener am Tag der Auferstehung zur Rechenschaft gezogen wird, ist das Gebet.","Hadith, Tirmidhi und Nasai"],
+["Verrichtet das Witr, ihr Leute des Quran, denn Allah ist Witr und liebt das Witr.","Hadith, Abu Dawud und Tirmidhi"],
+["Die zwei Rakat vor dem Fajr sind besser als die Welt und was sie enthält.","Hadith, Muslim"],
+["Wundersam ist die Lage des Gläubigen: Trifft ihn Gutes, ist er dankbar, trifft ihn Schweres, ist er geduldig. Beides ist gut für ihn.","Hadith, Muslim"],
+["Die Religion ist Aufrichtigkeit.","Hadith, Muslim"],
+["Wer einem Gläubigen eine Last im Diesseits erleichtert, dem erleichtert Allah im Jenseits.","Hadith, Muslim"],
+["Ein gutes Wort ist ein Almosen.","Hadith, Bukhari und Muslim"],
+["Lass, was dich im Zweifel lässt, für das, was dich nicht im Zweifel lässt.","Hadith, Tirmidhi"],
+["Zum guten Islam eines Menschen gehört, dass er lässt, was ihn nichts angeht.","Hadith, Tirmidhi"],
+["Das Gebet in Gemeinschaft ist 27 Grade besser als das Gebet allein.","Hadith, Bukhari und Muslim"],
+["Deine Mutter, dann deine Mutter, dann deine Mutter, dann dein Vater.","Hadith, Bukhari und Muslim"],
+["Der Gläubige ist dem Gläubigen wie ein Bauwerk, dessen Teile einander stützen.","Hadith, Bukhari und Muslim"]
+];
+var D=[
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى","Allahumma inni as'alukal-huda wat-tuqa wal-afafa wal-ghina","O Allah, ich bitte Dich um Rechtleitung, Gottesfurcht, Keuschheit und Genügsamkeit.","Sahih Muslim, 2721"],
+["يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ","Ya muqallibal-qulub, thabbit qalbi ala dinik","O Wender der Herzen, festige mein Herz auf Deiner Religion.","Jami' at-Tirmidhi, 2140"],
+["رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَـٰسِرِينَ","Rabbana zalamna anfusana wa in lam taghfir lana wa tarhamna lanakunanna minal-khasirin","Unser Herr, wir haben uns selbst Unrecht zugefügt. Und wenn Du uns nicht vergibst und Dich unser nicht erbarmst, werden wir gewiss zu den Verlierern gehören.","Al-A'raf 7:23"],
+["رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًا","Rabbir-hamhuma kama rabbayani saghira","Mein Herr, erbarme Dich ihrer beiden, so wie sie mich aufgezogen haben, als ich klein war.","Al-Isra 17:24"],
+["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ","Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik","O Allah, hilf mir dabei, Deiner zu gedenken, Dir dankbar zu sein und Dir auf die beste Weise zu dienen.","Sunan Abi Dawud, 1522"],
+["وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ","Wa'fu anna waghfir lana warhamna","Und verzeihe uns, vergib uns und erbarme Dich unser.","Al-Baqarah 2:286"],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا","Allahumma inni as'aluka ilman nafi'an wa rizqan tayyiban wa amalan mutaqabbalan","O Allah, ich bitte Dich um nützliches Wissen, gute Versorgung und angenommene Taten.","Sunan Ibn Majah, 925"],
+["رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعْيُنٍ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا","Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqina imama","Unser Herr, schenke uns an unseren Ehepartnern und unseren Nachkommen Augentrost und mache uns zu einem Vorbild für die Gottesfürchtigen.","Al-Furqan 25:74"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ","Allahumma inni a'udhu bika minal-hammi wal-hazan","O Allah, ich suche Zuflucht bei Dir vor Sorge und Traurigkeit.","Sahih al-Bukhari, 6369"],
+["تَوَفَّنِى مُسْلِمًا وَأَلْحِقْنِى بِٱلصَّـٰلِحِينَ","Tawaffani musliman wa alhiqni bis-salihin","Lass mich als Muslim sterben und nimm mich unter die Rechtschaffenen auf.","Yusuf 12:101"],
+["اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي","Allahumma innaka afuwwun tuhibbul-afwa fa'fu anni","O Allah, gewiss bist Du allverzeihend und liebst das Verzeihen, so verzeihe mir.","Sunan Ibn Majah, 3850"],
+["رَبَّنَآ أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا","Rabbana afrigh alayna sabran wa thabbit aqdamana","Unser Herr, gieße Geduld über uns aus und festige unsere Schritte.","Al-Baqarah 2:250"],
+["رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ","Rabbanagh-fir li wa li-walidayya wa lil-mu'minina yawma yaqumul-hisab","Unser Herr, vergib mir und meinen Eltern und den Gläubigen an dem Tag, da die Abrechnung stattfinden wird.","Ibrahim 14:41"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ","Allahumma inni a'udhu bika min zawali ni'matik","O Allah, ich suche Zuflucht bei Dir vor dem Schwinden Deiner Gnade.","Sahih Muslim, 2739"],
+["وَلَا تَجْعَلْ فِى قُلُوبِنَا غِلًّا لِّلَّذِينَ ءَامَنُوا۟","Wa la taj'al fi qulubina ghillan lilladhina amanu","Und lass in unseren Herzen keinen Groll gegen diejenigen entstehen, die glauben.","Al-Hashr 59:10"],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ","Allahumma inni as'aluka hubbak","O Allah, ich bitte Dich um Deine Liebe.","Jami' at-Tirmidhi, 3490"],
+["رَبِّ ٱجْعَلْنِى مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِى","Rabbij-alni muqimas-salati wa min dhurriyyati","Mein Herr, mache mich zu einem, der das Gebet verrichtet, und auch aus meiner Nachkommenschaft.","Ibrahim 14:40"],
+["رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا","Rabbana atina min ladunka rahmatan wa hayyi' lana min amrina rashada","Unser Herr, gib uns Barmherzigkeit von Dir aus und bereite uns in unserer Angelegenheit rechten Weg.","Al-Kahf 18:10"],
+["اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي","Allahumma afini fi badani, Allahumma afini fi sam'i, Allahumma afini fi basari","O Allah, schenke mir Wohlbefinden in meinem Körper. O Allah, schenke mir Wohlbefinden in meinem Gehör. O Allah, schenke mir Wohlbefinden in meinem Augenlicht.","Sunan Abi Dawud, 5090"],
+["رَبَّنَا تَقَبَّلْ مِنَّآ ۖ إِنَّكَ أَنتَ ٱلسَّمِيعُ ٱلْعَلِيمُ","Rabbana taqabbal minna, innaka antas-sami'ul-alim","Unser Herr, nimm von uns an. Gewiss, Du bist der Allhörende, der Allwissende.","Al-Baqarah 2:127"],
+["رَبِّ إِنِّى ظَلَمْتُ نَفْسِى فَٱغْفِرْ لِى","Rabbi inni zalamtu nafsi faghfir li","Mein Herr, gewiss habe ich mir selbst Unrecht zugefügt, so vergib mir.","Al-Qasas 28:16"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ","Allahumma inni a'udhu bika min ilmin la yanfa","O Allah, ich suche Zuflucht bei Dir vor Wissen, das nicht nützt.","Sahih Muslim, 2722"],
+["رَبِّ أَوْزِعْنِىٓ أَنْ أَشْكُرَ نِعْمَتَكَ ٱلَّتِىٓ أَنْعَمْتَ عَلَىَّ وَعَلَىٰ وَٰلِدَىَّ","Rabbi awzi'ni an ashkura ni'matakal-lati an'amta alayya wa ala walidayya","Mein Herr, gib mir ein, dass ich für Deine Gunst danke, die Du mir und meinen Eltern erwiesen hast.","An-Naml 27:19"],
+["اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا","Allahumma la sahla illa ma ja'altahu sahla","O Allah, nichts ist leicht außer dem, was Du leicht machst.","Sahih Ibn Hibban"],
+["اللَّهُمَّ أَلْهِمْنِي رُشْدِي، وَأَعِذْنِي مِنْ شَرِّ نَفْسِي","Allahumma alhimni rushdi, wa a'idhni min sharri nafsi","O Allah, gib mir meinen rechten Weg ein und beschütze mich vor dem Übel meiner eigenen Seele.","Jami' at-Tirmidhi, 3483"],
+["رَبِّ هَبْ لِى مِن لَّدُنكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ ٱلدُّعَآءِ","Rabbi hab li min ladunka dhurriyyatan tayyibah, innaka sami'ud-du'a","Mein Herr, schenke mir von Dir aus gute Nachkommenschaft. Gewiss, Du bist der Erhörer des Bittgebets.","Al Imran 3:38"],
+["رَبِّ هَبْ لِى حُكْمًا وَأَلْحِقْنِى بِٱلصَّـٰلِحِينَ","Rabbi hab li hukman wa alhiqni bis-salihin","Mein Herr, schenke mir Weisheit und nimm mich unter die Rechtschaffenen auf.","Ash-Shu'ara 26:83"],
+["اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ","Allahummak-fini bi-halalika an haramika, wa aghnini bi-fadlika amman siwak","O Allah, lass mir Dein Erlaubtes genügen anstelle Deines Verbotenen, und mache mich durch Deine Huld unabhängig von allen anderen außer Dir.","Jami' at-Tirmidhi, 3563"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ مُنْكَرَاتِ الأَخْلَاقِ وَالأَعْمَالِ وَالأَهْوَاءِ","Allahumma inni a'udhu bika min munkaratil-akhlaqi wal-a'mali wal-ahwa","O Allah, ich suche Zuflucht bei Dir vor verwerflichen Charaktereigenschaften, Taten und Neigungen.","Jami' at-Tirmidhi, 3591"],
+["رَّبِّ أَنزِلْنِى مُنزَلًا مُّبَارَكًا وَأَنتَ خَيْرُ ٱلْمُنزِلِينَ","Rabbi anzilni munzalan mubarakan wa anta khayrul-munzilin","Mein Herr, lass mich an einem gesegneten Ort einkehren, und Du bist der beste Gastgeber.","Al-Mu'minun 23:29"],
+["رَّبِّ أَدْخِلْنِى مُدْخَلَ صِدْقٍ وَأَخْرِجْنِى مُخْرَجَ صِدْقٍ","Rabbi adkhilni mudkhala sidqin wa akhrijni mukhraja sidq","Mein Herr, lass mich einen wahrhaftigen Eingang eintreten und einen wahrhaftigen Ausgang hinausgehen.","Al-Isra 17:80"],
+["اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي","Allahummagh-fir li warhamni wahdini wa afini warzuqni","O Allah, vergib mir, erbarme Dich meiner, leite mich recht, schenke mir Wohlbefinden und versorge mich.","Sahih Muslim, 2697"],
+["رَّبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ ٱلْمَصِيرُ","Rabbana alayka tawakkalna wa ilayka anabna wa ilaykal-masir","Unser Herr, auf Dich vertrauen wir, Dir wenden wir uns reuig zu, und zu Dir ist der Ausgang.","Al-Mumtahanah 60:4"],
+["اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ","Allahumma inni as'alukal-jannata wa a'udhu bika minan-nar","O Allah, ich bitte Dich um das Paradies und suche Zuflucht bei Dir vor dem Feuer.","Sunan Abi Dawud, 792"],
+["رَّبِّ ٱغْفِرْ وَٱرْحَمْ وَأَنتَ خَيْرُ ٱلرَّٰحِمِينَ","Rabbigh-fir warham wa anta khayrur-rahimin","Mein Herr, vergib und erbarme Dich, und Du bist der beste der Barmherzigen.","Al-Mu'minun 23:118"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ","Allahumma inni a'udhu bika minal-ajzi wal-kasal","O Allah, ich suche Zuflucht bei Dir vor Schwäche und Trägheit.","Sahih al-Bukhari, 6367"],
+["رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا","Rabbana la tu'akhidhna in nasina aw akhta'na","Unser Herr, belange uns nicht, wenn wir vergessen oder Fehler begehen.","Al-Baqarah 2:286"],
+["اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي","Allahumma aslih li dinil-ladhi huwa ismatu amri","O Allah, bringe mir meine Religion in Ordnung, die der Schutz meiner Angelegenheit ist.","Sahih Muslim, 2720"],
+["رَبَّنَا ٱصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا","Rabbanas-rif anna adhaba jahannam, inna adhabaha kana gharama","Unser Herr, wende die Strafe der Hölle von uns ab. Gewiss, ihre Strafe ist unaufhörlich.","Al-Furqan 25:65"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ قَلْبٍ لَا يَخْشَعُ","Allahumma inni a'udhu bika min qalbin la yakhsha","O Allah, ich suche Zuflucht bei Dir vor einem Herzen, das nicht demütig ist.","Jami' at-Tirmidhi, 3482"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ","Allahumma inni a'udhu bika minal-jubni wal-bukhl","O Allah, ich suche Zuflucht bei Dir vor Feigheit und Geiz.","Sunan an-Nasa'i, 5481"],
+["رَبَّنَآ أَتْمِمْ لَنَا نُورَنَا وَٱغْفِرْ لَنَآ ۖ إِنَّكَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ","Rabbana atmim lana nurana waghfir lana, innaka ala kulli shay'in qadir","Unser Herr, vollende für uns unser Licht und vergib uns. Gewiss, Du hast zu allem die Macht.","At-Tahrim 66:8"],
+["رَّبِّ أَعُوذُ بِكَ مِنْ هَمَزَٰتِ ٱلشَّيَـٰطِينِ","Rabbi a'udhu bika min hamazatish-shayatin","Mein Herr, ich suche Zuflucht bei Dir vor den Einflüsterungen der Satane.","Al-Mu'minun 23:97"],
+["وَاهْدِنِي لِأَحْسَنِ الأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ","Wahdini li-ahsanil-akhlaqi la yahdi li-ahsaniha illa ant","Und leite mich zu den besten Charaktereigenschaften, niemand leitet zu den besten von ihnen außer Dir.","Sahih Muslim, 771"],
+["رَبِّ نَجِّنِى مِنَ ٱلْقَوْمِ ٱلظَّـٰلِمِينَ","Rabbi najjini minal-qawmiz-zalimin","Mein Herr, errette mich vor dem ungerechten Volk.","Al-Qasas 28:21"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ نَفْسٍ لَا تَشْبَعُ","Allahumma inni a'udhu bika min nafsin la tashba","O Allah, ich suche Zuflucht bei Dir vor einer Seele, die nicht satt wird.","Sunan an-Nasa'i, 5538"],
+["اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ","Allahummagh-fir li dhanbi kullahu, diqqahu wa jillahu","O Allah, vergib mir all meine Sünden, die kleinen und die großen davon.","Sahih Muslim, 483"],
+["رَبِّ ٱنصُرْنِى عَلَى ٱلْقَوْمِ ٱلْمُفْسِدِينَ","Rabbin-surni alal-qawmil-mufsidin","Mein Herr, verhilf mir zum Sieg über das Unheil stiftende Volk.","Al-Ankabut 29:30"],
+["اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا","Allahummaj-al fi qalbi nuran","O Allah, lege Licht in mein Herz.","Sahih al-Bukhari, 6316"],
+["اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا","Allahumma inni a'udhu bika min da'watin la yustajabu laha","O Allah, ich suche Zuflucht bei Dir vor einem Bittgebet, das nicht erhört wird.","Sahih Muslim"],
+["رَبِّ زِدْنِي عِلْمًا","Rabbi zidni ilma","Mein Herr, mehre mein Wissen.","Ta-Ha 20:114"],
+["رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي","Rabbi ishrah li sadri wa yassir li amri","Mein Herr, weite mir meine Brust und erleichtere mir meine Angelegenheit.","Ta-Ha 20:25–26"],
+["رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ","Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina adhaban-nar","Unser Herr, gib uns im Diesseits Gutes und im Jenseits Gutes und bewahre uns vor der Strafe des Feuers.","Al-Baqarah 2:201"],
+["اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ","Allahumma antas-salam wa minkas-salam","O Allah, Du bist der Frieden und von Dir kommt der Frieden.","Sahih Muslim, 591"],
+["أَسْتَغْفِرُ اللَّهَ","Astaghfirullah","Ich bitte Allah um Vergebung.","Sahih Muslim, 591"],
+["سُبْحَانَ اللَّهِ","Subhanallah","Gepriesen sei Allah.","Sahih Muslim, 597"],
+["الْحَمْدُ لِلَّهِ","Alhamdulillah","Alles Lob gebührt Allah.","Sahih Muslim, 597"],
+["اللَّهُ أَكْبَرُ","Allahu akbar","Allah ist am größten.","Sahih Muslim, 597"],
+["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","Subhanallahi wa bihamdihi","Gepriesen sei Allah und Ihm gebührt das Lob.","Sahih al-Bukhari, 6406"],
+["لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","La hawla wa la quwwata illa billah","Es gibt keine Macht und keine Kraft außer bei Allah.","Sahih al-Bukhari und Muslim"],
+["حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ","Hasbunallahu wa ni'mal wakil","Allah genügt uns, welch ein vortrefflicher Sachwalter.","Al Imran 3:173"],
+["رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ","Rabbi inni lima anzalta ilayya min khayrin faqir","Mein Herr, ich bin bedürftig nach dem Guten, das Du mir herabsendest.","Al-Qasas 28:24"],
+["يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ","Ya Hayyu ya Qayyum, bi rahmatika astaghith","O Lebendiger, O Beständiger, bei Deiner Barmherzigkeit flehe ich um Hilfe.","Jami' at-Tirmidhi"],
+["بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ","Bismillahi tawakkaltu alallah","Im Namen Allahs, ich vertraue auf Allah.","Sunan Abi Dawud, 5095"]
+];
+function hijri(d){var f=["islamic-umalqura","islamic-civil"];for(var i=0;i<f.length;i++){try{return new Intl.DateTimeFormat("de-DE-u-ca-"+f[i],{day:"numeric",month:"long",year:"numeric"}).format(d)}catch(e){}}return ""}
+var curN=0;function daily(d){var n=curN=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);var q=Q[n%Q.length],u=D[n%D.length];
+document.getElementById("qt").textContent="„"+q[0]+"“";document.getElementById("qs").textContent=q[1]+" · sinngemäß übersetzt";
+document.getElementById("da").textContent=u[0];document.getElementById("dt").textContent=u[1];document.getElementById("dd").textContent=u[2];document.getElementById("dsrc").textContent=u[3]||"";
+var h=hijri(d);var e=document.getElementById("hj");e.textContent=h;e.style.display=h?"block":"none"}
+function jump(d,p){cur=d;render();window.scrollTo(0,0);setTimeout(function(){var e=document.getElementById("r-"+p);if(e){e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("flash");setTimeout(function(){e.classList.remove("flash")},2000)}},60)}
+function render(){
+var d=parse(cur);
+daily(d);
+document.getElementById("dl").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+document.getElementById("ds").textContent=cur===iso(new Date())?"Heute":d.getFullYear();
+var h="";
+P.forEach(function(p){var s=get(cur,p[0]);
+h+='<div class="row" id="r-'+p[0]+'"><div class="t"><span class="dot" style="background:var(--'+(s==="free"?"done":s)+')">'+(s==="free"?"×":"")+'</span>'+p[1]+'</div><div class="st">';
+S.forEach(function(x){h+='<button data-p="'+p[0]+'" data-s="'+x[0]+'" class="'+(s===x[0]?"on":"")+'">'+x[1]+'</button>'});
+h+='</div></div>'});
+document.getElementById("list").innerHTML=h;
+document.querySelectorAll(".st button").forEach(function(b){b.onclick=function(){set(cur,b.dataset.p,b.dataset.s)}});
+var c={open:0,done:0,kaza:0,free:0};P.forEach(function(p){c[get(cur,p[0])]++});
+document.getElementById("sum").innerHTML='<span class="chip">Erledigt: '+c.done+'</span><span class="chip">Offen: '+c.open+'</span><span class="chip">Kaza: '+c.kaza+'</span><span class="chip">Keine Pflicht: '+c.free+'</span>';
+var today=iso(new Date()),m="",total=0,x=parse(start),t=parse(today);
+var days=[];while(iso(x)<today){days.push(iso(x));x.setDate(x.getDate()+1)}
+days.reverse().forEach(function(k){var o=P.filter(function(p){return get(k,p[0])==="open"});
+if(o.length){total+=o.length;m+='<div class="miss"><b>'+parse(k).toLocaleDateString("de-DE",{weekday:"short",day:"numeric",month:"short"})+'</b><div class="tags">';
+o.forEach(function(p){m+='<button data-d="'+k+'" data-p="'+p[0]+'">'+p[1]+'</button>'});m+='</div></div>'}});
+document.getElementById("miss").innerHTML=total?'<p class="empty">'+total+' Gebet'+(total>1?"e":"")+' offen aus vergangenen Tagen. Tippe auf ein Gebet, um zum Tag zu springen:</p>'+m:'<p class="empty">Nichts nachzuholen – alles erledigt. 🌿</p>';
+document.querySelectorAll(".miss button").forEach(function(b){b.onclick=function(){jump(b.dataset.d,b.dataset.p)}});
+}
+document.getElementById("prev").onclick=function(){shift(-1)};
+document.getElementById("next").onclick=function(){shift(1)};
+document.getElementById("tb").onclick=function(){cur=iso(new Date());render()};
+function msg(t){document.getElementById("bm").textContent=t}
+document.getElementById("bx").onclick=function(){var txt=JSON.stringify({data:data,start:start});
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){msg("Backup kopiert. Füge es z. B. in Notizen ein und bewahre es auf.")},function(){window.prompt("Backup kopieren:",txt)})}else{window.prompt("Backup kopieren:",txt)}};
+document.getElementById("bi").onclick=function(){var t=window.prompt("Backup hier einfügen:");if(!t)return;
+try{var r=JSON.parse(t);if(!r.data)throw 0;data=r.data;start=r.start||start;save();render();msg("Backup wiederhergestellt.")}catch(e){msg("Das hat nicht geklappt. Ist das ganze Backup eingefügt?")}};
+function showList(k){var h="",i,n=curN;
+document.getElementById("t1").className=k===1?"on":"";document.getElementById("t2").className=k===2?"on":"";
+if(k===1){for(i=0;i<Q.length;i++)h+='<div class="q'+(i===n%Q.length?' hl':'')+'"><p>„'+Q[i][0]+'“</p><small>'+Q[i][1]+'</small></div>'}
+else{for(i=0;i<D.length;i++)h+='<div class="du'+(i===n%D.length?' hl':'')+'"><div class="ar" dir="rtl" lang="ar">'+D[i][0]+'</div><div class="tr">'+D[i][1]+'</div><div class="de">'+D[i][2]+'</div><div class="src">'+(D[i][3]||"")+'</div></div>'}
+document.getElementById("ol").innerHTML=h}
+document.getElementById("allb").onclick=function(){document.getElementById("ov").hidden=false;document.body.style.overflow="hidden";showList(1);document.getElementById("ov").scrollTop=0};
+document.getElementById("oc").onclick=function(){document.getElementById("ov").hidden=true;document.body.style.overflow=""};
+document.getElementById("t1").onclick=function(){showList(1)};
+document.getElementById("t2").onclick=function(){showList(2)};
+load();applySeed();fillTo();render();
+</script>
+</body>
+</html>
